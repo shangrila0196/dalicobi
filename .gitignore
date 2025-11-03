@@ -16,3 +16,4 @@ __pycache__/
 # 민감 정보
 .env
 service_account.json
+githubkey

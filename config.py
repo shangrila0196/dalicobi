@@ -103,9 +103,61 @@ KEYWORD_SHEET_GID = "1350476042"
 # 💡 키워드가 입력된 열 (A열)
 KEYWORD_SHEET_COLUMN = 1 # gspread에서 A열은 인덱스 1입니다.
 
-## 서버리스트
-#SERVER_SHEET_GID = "1051993836"
+# ... (기존 설정 유지) ...
 
+# ====================================================
+# [신규] Google Sheet 기반 조사/제재 리스트 설정
+# ====================================================
+
+# 조사/제재 리스트가 담긴 Google Sheet의 고유 ID (전체 문서 기준)
+GOOGLE_SHEET_ID = '1X4ocnioyo3nnLI2MfLBpsltCi_RYpkiKafy8KCmBBYY'
+# CSV 내보내기 기본 URL 템플릿
+GOOGLE_SHEET_BASE_URL = f'https://docs.google.com/spreadsheets/d/{GOOGLE_SHEET_ID}/export?format=csv&gid='
+
+# 각 시트(탭)별 설정 정의
+# "title": 슬랙 출력용 제목
+# "gid": 시트 고유 ID
+# "header_row": 제목 줄의 행 번호 (1부터 시작, 이 행 바로 다음부터 데이터 시작)
+# "collection": Firestore에 저장될 컬렉션 이름
+# "command": 등록할 슬래시 커맨드 이름
+
+INVESTIGATION_SHEETS = {
+    "ace_list": {
+        "title": "ACE 내부조사 제재 리스트",
+        "gid": "0",
+        "header_row": 4,
+        "collection": "ace_sanctions",
+        "command": "/ace 내부 조사 제재 리스트",
+    },
+    "ingame_list": {
+        "title": "인게임 모니터링 제재 리스트",
+        "gid": "2054983601",
+        "header_row": 4,
+        "collection": "ingame_sanctions",
+        "command": "/인게임 모니터링 제재 리스트",
+    },
+    "release_list": {
+        "title": "접속제한 해제 리스트",
+        "gid": "1512005961",
+        "header_row": 4,
+        "collection": "release_list",
+        "command": "/접속 제한 해제 리스트",
+    },
+    "user_limits": {
+        "title": "이용제한 대상자",
+        "gid": "1907652237",
+        "header_row": 5,
+        "collection": "user_limits",
+        "command": "/이용 제한 대상자",
+    },
+    "check_db": {
+        "title": "Check Database",
+        "gid": "1622485962",
+        "header_row": 3,
+        "collection": "check_database",
+        "command": "/check database",
+    }
+}
 
 HELP_TEXT_CONTENT = (
     ">*봇 명령어 안내 (Architect 알랴줌):*\n"
