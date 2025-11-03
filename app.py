@@ -25,6 +25,7 @@ from link import handle_links_command
 import link
 from utils import check_admin_access
 from monitor import handle_kill_bot_command, handle_server_list_command
+import investigation
 
 #@app.event({"type": "app_mention"})
 #def _(event, say):
@@ -48,6 +49,7 @@ app = App(token=SLACK_BOT_TOKEN, logger=logger)
 monitor.app = app
 link.app = app
 config_checker.app = app
+investigation.app = app
 
 # ====================================================
 # 2. 슬랙 이벤트 핸들러 등록
@@ -464,7 +466,11 @@ app.command("/링크")(handle_links_command)
 app.command("/봇종료")(handle_kill_bot_command)
 app.command("/서버리스트")(handle_server_list_command)
 
-
+# 💡 [신규] 5가지 조사/제재 관련 커맨드 등록
+for key, sheet_config in config.INVESTIGATION_SHEETS.items():
+    command_name = sheet_config["command"]
+    app.command(command_name)(investigation.handle_investigation_command)
+    logger.info(f"➕ Registered command: {command_name}")
 # ====================================================
 # 3. 앱 실행 (메인 로직)
 # ====================================================
@@ -500,6 +506,9 @@ if __name__ == "__main__":
         logger.info("📡 Config Checker 스레드가 시작되었습니다. (1시간 주기)")
 
         latest_url = config_checker_loop() # 💡 함수 호출하여 즉시 업데이트
+
+        # 💡 [신규] 조사/제재 리스트 데이터 동기화
+        investigation.sync_all_investigation_data()
 
         if latest_url:
             config.CONFIG_URL = latest_url
