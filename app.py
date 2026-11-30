@@ -23,6 +23,8 @@ from config_checker import config_checker_loop, handle_config_check_command, upd
 import config_checker
 from link import handle_links_command
 import link
+import dxy
+from dxy import dxy_alert_loop, handle_dxy_command
 from utils import check_admin_access
 from monitor import handle_kill_bot_command, handle_server_list_command
 
@@ -47,6 +49,7 @@ SLACK_APP_TOKEN = os.environ.get("SLACK_APP_TOKEN")
 app = App(token=SLACK_BOT_TOKEN, logger=logger)
 monitor.app = app
 link.app = app
+dxy.app = app
 config_checker.app = app
 
 # ====================================================
@@ -462,6 +465,7 @@ app.command("/help")(handle_help_slash_command)
 app.command("/컨피그체크")(handle_config_check_command)
 app.command("/링크")(handle_links_command)
 app.command("/봇종료")(handle_kill_bot_command)
+app.command("/달러인덱스")(handle_dxy_command)
 app.command("/서버리스트")(handle_server_list_command)
 
 
@@ -489,6 +493,11 @@ if __name__ == "__main__":
         crawler_thread = threading.Thread(target=run_bug_crawler, daemon=True)
         crawler_thread.start()
         logger.info("🕸️ 포럼 크롤러 스레드가 시작되었습니다.")
+
+        # 3. 달러인덱스 알림 스레드 시작 (SocketModeHandler.start()는 블로킹이므로 그 전에 시작)
+        dxy_thread = threading.Thread(target=dxy_alert_loop, daemon=True)
+        dxy_thread.start()
+        logger.info("💵 달러인덱스 알림 스레드가 시작되었습니다.")
 
         # 메인 스레드에서 Bolt SocketModeHandler 실행
         SocketModeHandler(app, SLACK_APP_TOKEN).start()
