@@ -499,19 +499,11 @@ if __name__ == "__main__":
         dxy_thread.start()
         logger.info("💵 달러인덱스 알림 스레드가 시작되었습니다.")
 
-        # 메인 스레드에서 Bolt SocketModeHandler 실행
-        SocketModeHandler(app, SLACK_APP_TOKEN).start()
-
-        #3. config.json 체크
-
+        # 4. config.json 체크 스레드 시작 (SocketModeHandler.start()보다 먼저 시작해야 실행됨)
+        # 기존의 config_checker_loop() 직접 호출은 제거: 루프 함수라 메인 스레드를 막아 봇이 뜨지 않을 수 있음
         config_thread = threading.Thread(target=config_checker_loop, daemon=True)
         config_thread.start()
         logger.info("📡 Config Checker 스레드가 시작되었습니다. (1시간 주기)")
 
-        latest_url = config_checker_loop() # 💡 함수 호출하여 즉시 업데이트
-
-        if latest_url:
-            config.CONFIG_URL = latest_url
-            logger.warning(f"✅ CONFIG URL 최초 업데이트 완료: {config.CONFIG_URL}")
-        else:
-            logger.critical("❌ 최신 CONFIG URL 최초 탐색 실패. 기존 URL을 사용합니다.")
+        # 메인 스레드에서 Bolt SocketModeHandler 실행 (블로킹: 이 아래 코드는 봇 종료 전까지 실행되지 않음)
+        SocketModeHandler(app, SLACK_APP_TOKEN).start()
